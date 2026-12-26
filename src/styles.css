@@ -180,9 +180,36 @@ button.big {
     flex-direction: column;
   }
 }
-@media (max-width: 1180px) {
+/* 위쪽 줄을 한 줄로: 넓은 화면이 아니면 동작 단추는 그림만 보이고(이름은 마우스를 올리면 나옴) 간격을 줄인다 */
+@media (max-width: 1799px) {
   .actions .lbl {
     display: none;
+  }
+  .actions button {
+    min-width: 44px;
+    padding: 6px 8px;
+  }
+}
+@media (max-width: 1300px) {
+  .topbar {
+    gap: 6px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .logo {
+    font-size: 21px;
+  }
+  .tabs button {
+    padding: 6px 9px;
+  }
+  .other-games {
+    padding: 6px 11px;
+  }
+  .actions {
+    gap: 4px;
   }
 }
 
@@ -1385,6 +1412,50 @@ textarea {
 }
 @media print {
   .other-games {
+    display: none;
+  }
+}
+
+/* 전체 화면 */
+.fs-btn {
+  font-size: 18px;
+}
+.fs-hint {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: 12px;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: min(460px, calc(100vw - 24px));
+  padding: 8px 8px 8px 14px;
+  background: #fff;
+  border: 2px solid #ffd0ad;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(31, 42, 68, 0.16);
+  font-weight: 700;
+  font-size: 15px;
+  animation: pop 0.25s ease-out;
+}
+.fs-hint .small {
+  margin: 0;
+}
+@media print {
+  .fs-hint {
+    display: none;
+  }
+}
+
+/* 태블릿 가로(1024px)에서도 위쪽 줄이 한 줄에 들어가도록 */
+@media (max-width: 1150px) {
+  .tab-ico {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .og-more {
     display: none;
   }
 }

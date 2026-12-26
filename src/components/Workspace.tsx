@@ -121,6 +121,22 @@ export function Workspace(props: Props) {
     fit();
   }, [fit]);
 
+  // 전체 화면을 켜고 끄거나 화면을 돌려 판 크기가 바뀌면, 보던 회로가 가운데에 그대로 있도록 옮긴다.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || typeof ResizeObserver === 'undefined') return;
+    let last = svg.getBoundingClientRect();
+    const ro = new ResizeObserver(() => {
+      const r = svg.getBoundingClientRect();
+      const dx = (r.width - last.width) / 2;
+      const dy = (r.height - last.height) / 2;
+      last = r;
+      if (dx || dy) setView((v) => ({ ...v, x: v.x + dx, y: v.y + dy }));
+    });
+    ro.observe(svg);
+    return () => ro.disconnect();
+  }, []);
+
   const zoomAt = (factor: number, sx?: number, sy?: number) => {
     const r = svgRef.current!.getBoundingClientRect();
     const px = sx ?? r.width / 2;

@@ -11,6 +11,7 @@ import { QuizView } from './components/Quiz';
 import { ViewMode } from './components/PartView';
 import { CircuitStore, clearAll, loadJSON, saveJSON, useCircuitStores } from './store';
 import { buildShareUrl, decodeCircuit, parseShareHash } from './share';
+import { useFullscreen } from './fullscreen';
 
 type Mode = 'mission' | 'free' | 'compare' | 'quiz';
 
@@ -59,6 +60,20 @@ export default function App() {
   );
   const [studentName, setStudentName] = usePersisted('name', '');
   const [quizBest, setQuizBest] = usePersisted('quizBest', 0);
+  const fullscreen = useFullscreen();
+  const [fsHintSeen, setFsHintSeen] = usePersisted('fsHintSeen', false);
+  // 태블릿으로 처음 들어왔을 때 한 번만 전체 화면을 작게 권한다(저절로 켜지는 않는다).
+  const [fsHint] = useState(() => {
+    try {
+      return (
+        matchMedia('(pointer: coarse)').matches &&
+        !matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches
+      );
+    } catch {
+      return false;
+    }
+  });
+  const showFsHint = fsHint && fullscreen.supported && !fullscreen.active && !fsHintSeen;
   const [observed, setObserved] = useState<Record<string, Observed>>({});
   const [hintLevel, setHintLevel] = useState(0);
   const [activeSide, setActiveSide] = useState<'a' | 'b'>('a');
@@ -252,7 +267,9 @@ export default function App() {
               rel="noopener"
               title="교실 공방의 다른 게임을 새 탭에서 열어요 (만들던 회로는 그대로 남아요)"
             >
-              🎮 다른 게임 해보기
+              <span>
+                🎮 다른 게임<span className="og-more"> 해보기</span>
+              </span>
             </a>
           )}
           {locked ? (
@@ -263,7 +280,10 @@ export default function App() {
             <nav className="tabs" role="tablist">
               {tabs.map(([m, label]) => (
                 <button key={m} role="tab" aria-selected={mode === m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>
-                  {label}
+                  <span className="tab-ico" aria-hidden="true">
+                    {label.split(' ')[0]}{' '}
+                  </span>
+                  {label.slice(label.indexOf(' ') + 1)}
                 </button>
               ))}
             </nav>
@@ -300,6 +320,21 @@ export default function App() {
             {!locked && (
               <button onClick={() => setDialog('teacher')} title="선생님 도구">
                 👩‍🏫<span className="lbl"> 선생님</span>
+              </button>
+            )}
+            {fullscreen.supported && (
+              <button
+                className={`fs-btn ${fullscreen.active ? 'on' : ''}`}
+                onClick={() => {
+                  setFsHintSeen(true);
+                  void fullscreen.toggle();
+                }}
+                aria-pressed={fullscreen.active}
+                title={fullscreen.active ? '전체 화면 끝내기' : '전체 화면으로 보기'}
+                aria-label={fullscreen.active ? '전체 화면 끝내기' : '전체 화면으로 보기'}
+              >
+                <span aria-hidden="true">{fullscreen.active ? '🗗' : '⛶'}</span>
+                <span className="lbl"> {fullscreen.active ? '작게 보기' : '전체 화면'}</span>
               </button>
             )}
           </div>
@@ -393,6 +428,23 @@ export default function App() {
         </main>
         )}
 
+        {showFsHint && (
+          <div className="fs-hint" role="status">
+            <span>⛶ 전체 화면으로 보면 더 넓게 실험할 수 있어요.</span>
+            <button
+              className="primary small"
+              onClick={() => {
+                setFsHintSeen(true);
+                void fullscreen.toggle();
+              }}
+            >
+              전체 화면으로 보기
+            </button>
+            <button className="ghost small" onClick={() => setFsHintSeen(true)} aria-label="닫기">
+              ✕
+            </button>
+          </div>
+        )}
         {toast && (
           <div className="toast" role="status">
             {toast}
