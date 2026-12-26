@@ -1359,3 +1359,32 @@ textarea {
     white-space: normal;
   }
 }
+
+/* 교실 공방의 다른 게임으로 가는 단추 (새 탭) */
+.other-games {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid #ffd0ad;
+  background: #fff4ea;
+  color: var(--orange-d);
+  font-weight: 800;
+  font-size: 15px;
+  white-space: nowrap;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.other-games:hover {
+  background: #ffe8d6;
+}
+.other-games:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+@media print {
+  .other-games {
+    display: none;
+  }
+}

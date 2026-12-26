@@ -244,6 +244,17 @@ export default function App() {
             <span className="logo" aria-hidden="true">💡</span>
             <span className="brand-name">반짝 회로 실험실</span>
           </div>
+          {!locked && (
+            <a
+              className="other-games"
+              href="https://ranchokim64.github.io/classroom-workshop/"
+              target="_blank"
+              rel="noopener"
+              title="교실 공방의 다른 게임을 새 탭에서 열어요 (만들던 회로는 그대로 남아요)"
+            >
+              🎮 다른 게임 해보기
+            </a>
+          )}
           {locked ? (
             <div className="locked-badge">
               🔒 선생님이 정한 {shared.m === 'free' ? '자유 실험' : shared.m === 'quiz' ? '스스로 확인하기' : `미션 ${sharedMissionIndex + 1}`}
