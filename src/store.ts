@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Circuit, emptyCircuit } from './engine/types';
+import { countStart } from './plays';
 
 interface History {
   c: Circuit;
@@ -72,14 +73,17 @@ export function useCircuitStores(initialFor: (key: string) => Circuit) {
         circuit: h.c,
         canUndo: h.past.length > 0,
         canRedo: h.future.length > 0,
-        update: (fn, opts) =>
+        update: (fn, opts) => {
+          // 학생이 회로를 만지기 시작하면(부품 놓기, 잇기, 옮기기, 스위치 등) 그날 한 번 「시작」을 센다
+          if (opts?.history !== false) countStart();
           set((cur) => {
             const next = fn(cur.c);
             if (next === cur.c) return cur;
             return opts?.history === false
               ? { ...cur, c: next }
               : { c: next, past: [...cur.past.slice(-60), cur.c], future: [] };
-          }),
+          });
+        },
         undo: () =>
           set((cur) =>
             cur.past.length ? { c: cur.past[cur.past.length - 1], past: cur.past.slice(0, -1), future: [cur.c, ...cur.future] } : cur,

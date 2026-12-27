@@ -3,6 +3,7 @@ import { degree } from '../engine/ops';
 import { Circuit } from '../engine/types';
 import { MISSIONS } from '../missions';
 import { QUIZ, QuizQuestion, shuffled } from '../quiz';
+import { countEnd, countStart } from '../plays';
 import { PartView } from './PartView';
 import { Speak } from './Panels';
 
@@ -73,6 +74,7 @@ export function QuizView({ onGoMission, onSave, best, setBest }: Props) {
 
   const finish = () => {
     setFinished(true);
+    countEnd();
     if (questions.length === QUIZ.length) setBest(Math.max(best, score));
   };
 
@@ -198,7 +200,10 @@ export function QuizView({ onGoMission, onSave, best, setBest }: Props) {
                 aria-checked={picked === o.id}
                 className={`quiz-option ${state}`}
                 disabled={picked !== undefined}
-                onClick={() => setAnswers((a) => ({ ...a, [q.id]: o.id }))}
+                onClick={() => {
+                  countStart();
+                  setAnswers((a) => ({ ...a, [q.id]: o.id }));
+                }}
               >
                 {q.kind !== 'ox' && <span className="mark">{MARKS[i]}</span>}
                 {o.circuit ? <MiniCircuit circuit={o.circuit} /> : <span className="opt-text">{o.text}</span>}
